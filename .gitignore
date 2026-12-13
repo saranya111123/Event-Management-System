@@ -1,0 +1,16 @@
+# Dependencies
+backend/node_modules/
+node_modules/
+
+# Environment Variables (SECRET - never push this)
+backend/.env
+.env
+
+
+# Debug files
+backend/scratch.js
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
