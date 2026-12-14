@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body style="background: #f8fafc;">
+    <!-- Brochure Lightbox Modal -->
+    <style>
+        select option {
+            background-color: #ffffff;
+            color: #0f172a;
+            font-size: 0.95rem;
+            padding: 10px;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23475569%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat, repeat;
+            background-position: right .7rem top 50%, 0 0;
+            background-size: .65em auto, 100%;
+        }
+
+        select:focus {
+            border-color: #2563eb;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+    </style>
+    <div id="brochure-modal" class="modal-overlay" style="background: rgba(15, 23, 42, 0.9);">
+        <div class="modal-content"
+            style="max-width: 800px; width: 90%; background: transparent; padding: 0; box-shadow: none;">
+            <button class="close-btn" onclick="closeBrochureModal()"
+                style="color: white; font-size: 2rem; top: 1rem; right: 1rem; position: absolute; z-index: 10; background: rgba(0,0,0,0.5); width: 40px; height: 40px;">&times;</button>
+            <img id="brochure-img" src=""
+                style="width: 100%; max-height: 85vh; object-fit: contain; border-radius: 1rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">EventManagementSystem <span style="font-weight: 300; opacity: 0.6;">Central Admin</span></div>
+        <nav>
+            <ul style="display: flex; align-items: center; gap: 2rem;">
+                <li style="color: #334155; font-size: 0.9rem; font-weight: 600;">
+                    <i class="fas fa-shield-alt" style="color: #2563eb; margin-right: 0.5rem;"></i>
+                    Administrator Access
+                </li>
+                <li><button class="btn btn-outline-premium" onclick="logout()"
+                        style="padding: 0.5rem 1.2rem; font-size: 0.85rem;">Sign Out</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main style="max-width: 1400px; margin: 0 auto; padding: 2rem 5%;">
+        <!-- Professional Stats Overview -->
+        <div class="stats-container"
+            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-bottom: 4rem;">
+            <div class="card"
+                style="padding: 2rem; display: flex; align-items: center; gap: 1.5rem; background: white;">
+                <div
+                    style="background: #eff6ff; width: 60px; height: 60px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-calendar-check" style="font-size: 1.5rem; color: #2563eb;"></i>
+                </div>
+                <div>
+                    <h4
+                        style="color: #334155; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.25rem;">
+                        Institution Events</h4>
+                    <p id="stat-total-events" style="font-size: 2rem; font-weight: 800; color: #1e293b;">0</p>
+                </div>
+            </div>
+            <div class="card"
+                style="padding: 2rem; display: flex; align-items: center; gap: 1.5rem; background: white;">
+                <div
+                    style="background: #f0fdf4; width: 60px; height: 60px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-user-graduate" style="font-size: 1.5rem; color: #16a34a;"></i>
+                </div>
+                <div>
+                    <h4
+                        style="color: #334155; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.25rem;">
+                        Total Participants</h4>
+                    <p id="stat-total-global" style="font-size: 2rem; font-weight: 800; color: #1e293b;">0</p>
+                </div>
+            </div>
+            <div class="card"
+                style="padding: 2rem; display: flex; align-items: center; gap: 1.5rem; background: white;">
+                <div
+                    style="background: #fef2f2; width: 60px; height: 60px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-file-signature" style="font-size: 1.5rem; color: #dc2626;"></i>
+                </div>
+                <div>
+                    <h4
+                        style="color: #334155; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.25rem;">
+                        Pending Validation</h4>
+                    <p id="stat-pending-certs" style="font-size: 2rem; font-weight: 800; color: #1e293b;">0</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem;">
+            <div>
+                <h2 style="color: #0f172a; font-size: 2rem; font-weight: 800;">Event Registration</h2>
+                <p style="color: #64748b; font-size: 0.95rem;">Manage institution-wide events and delegate
+                    administrative access.</p>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-premium"
+                    style="width: auto; height: 50px; padding: 0 2rem; font-weight: 700; border-radius: 0.5rem; background: #0ea5e9;"
+                    onclick="openStaffModal()">
+                    <i class="fas fa-user-tie" style="margin-right: 0.8rem;"></i>Create Staff Credentials
+                </button>
+                <button class="btn btn-premium"
+                    style="width: auto; height: 50px; padding: 0 2rem; font-weight: 700; border-radius: 0.5rem; background: #2563eb;"
+                    onclick="openBulkModal()">
+                    <i class="fas fa-users-cog" style="margin-right: 0.8rem;"></i> Create Student Credentials
+                </button>
+                <button class="btn btn-premium"
+                    style="width: auto; height: 50px; padding: 0 2rem; font-weight: 700; border-radius: 0.5rem; background: #0f172a;"
+                    onclick="downloadGlobalReport()">
+                    <i class="fas fa-file-csv" style="margin-right: 0.8rem;"></i> Export Compliance Data
+                </button>
+            </div>
+        </div>
+
+        <section id="admin-events-container" class="admin-event-grid">
+            <!-- Global events will be loaded here -->
+        </section>
+    </main>
+
+    <!-- Bulk Generate Students Modal -->
+    <div id="bulk-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px; width: 95%; background: white;">
+            <button class="close-btn" onclick="closeBulkModal()" style="color: #1e293b;">&times;</button>
+            <h2 style="color: #1e293b; font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">Bulk Generate
+                Accounts</h2>
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label
+                    style="font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">Roll
+                    Number Prefix (e.g. csb)</label>
+                <input type="text" id="bulk-prefix"
+                    style="width: 100%; padding: 0.85rem; border: 1px solid #e2e8f0; border-radius: 0.6rem;">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">Start
+                        Number</label>
+                    <input type="number" id="bulk-start"
+                        style="width: 100%; padding: 0.85rem; border: 1px solid #e2e8f0; border-radius: 0.6rem;">
+                </div>
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">End
+                        Number</label>
+                    <input type="number" id="bulk-end"
+                        style="width: 100%; padding: 0.85rem; border: 1px solid #e2e8f0; border-radius: 0.6rem;">
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label
+                    style="font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">Department</label>
+                <select id="bulk-department"
+                    style="width: 100%; padding: 0.85rem; border: 2px solid #e2e8f0; border-radius: 0.75rem; background-color: #f8fafc; color: #0f172a; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                    <option value="CSE-A">CSE-A (csa)</option>
+                    <option value="CSE-B">CSE-B (csb)</option>
+                    <option value="IT-A">IT-A (ita)</option>
+                    <option value="IT-B">IT-B (itb)</option>
+                    <option value="CSBS-A">CSBS-A (csbsa)</option>
+                    <option value="CSBS-B">CSBS-B (csbsb)</option>
+                    <option value="ECE-A">ECE-A (eca)</option>
+                    <option value="ECE-B">ECE-B (ecb)</option>
+                </select>
+            </div>
+            <button class="btn btn-premium" onclick="executeBulkGeneration()"
+                style="width: 100%; padding: 1rem; font-weight: 800; border-radius: 0.6rem;">Generate Accounts</button>
+        </div>
+    </div>
+
+    <!-- Create Staff Modal -->
+    <div id="staff-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px; width: 95%; background: white;">
+            <button class="close-btn" onclick="closeStaffModal()" style="color: #1e293b;">&times;</button>
+            <h2 style="color: #1e293b; font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem;">Create Staff Account
+            </h2>
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label
+                    style="font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">Staff
+                    First Name</label>
+                <input type="text" id="staff-name"
+                    style="width: 100%; padding: 0.85rem; border: 1px solid #e2e8f0; border-radius: 0.6rem;"
+                    placeholder="e.g. subikesha">
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label
+                    style="font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">Department
+                    Code</label>
+                <input type="text" id="staff-dept-code"
+                    style="width: 100%; padding: 0.85rem; border: 1px solid #e2e8f0; border-radius: 0.6rem;"
+                    placeholder="e.g. cse">
+            </div>
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label
+                    style="font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem; display: block;">Assign
+                    Department</label>
+                <select id="staff-department"
+                    style="width: 100%; padding: 0.85rem; border: 2px solid #e2e8f0; border-radius: 0.75rem; background-color: #f8fafc; color: #0f172a; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="IT">IT</option>
+                    <option value="ECE">ECE</option>
+                    <option value="CSBS">CSBS</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Civil">Civil</option>
+                    <option value="Mechanical">Mechanical</option>
+                </select>
+            </div>
+            <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1.5rem;">Default Password will be set to:
+                <strong>staff@123</strong>
+            </p>
+            <button class="btn btn-premium" onclick="executeStaffGeneration()"
+                style="width: 100%; padding: 1rem; font-weight: 800; border-radius: 0.6rem;">Generate Staff
+                Login</button>
+        </div>
+    </div>
+
+    <!-- Global Participants View Modal -->
+    <div id="participants-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 1100px; width: 95%; background: white;">
+            <button class="close-btn" onclick="closeParticipantsModal()" style="color: #1e293b;">&times;</button>
+            <div id="participants-header"
+                style="margin-bottom: 2rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 1.5rem;">
+                <h2 id="participants-title" style="color: #1e293b; font-size: 1.5rem; font-weight: 700;">Participants
+                    Registry</h2>
+            </div>
+            <div id="participants-list-container">
+                <!-- Data Table will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        let currentUser = checkAuth('superadmin');
+
+        if (currentUser) {
+            loadGlobalData();
+        }
+
+        async function loadGlobalData() {
+            try {
+                const stats = await api.getGlobalStats();
+                const events = await api.getGlobalEvents();
+                const container = document.getElementById('admin-events-container');
+
+                // Update Stats
+                document.getElementById('stat-total-events').textContent = stats.total_events || 0;
+                document.getElementById('stat-total-global').textContent = stats.total_registrations || 0;
+                const pending = (stats.total_registrations || 0) - (stats.total_certificates || 0);
+                document.getElementById('stat-pending-certs').textContent = pending;
+
+                if (events.length === 0) {
+                    container.innerHTML = '<div class="card" style="grid-column: 1/-1; padding: 100px; text-align: center; background: white;">No active events found in the system.</div>';
+                    return;
+                }
+
+                container.innerHTML = events.map(e => `
+                    <div class="card" style="padding: 2.5rem; background: white; border-top: 4px solid #0f172a; position: relative;">
+                        <h3 style="color: #1e293b; font-size: 1.4rem; font-weight: 800; margin-bottom: 2rem;">${e.name}</h3>
+                        
+                        ${e.brochure_path ? `
+                            <div style="margin-bottom: 2rem; border-radius: 0.75rem; overflow: hidden; border: 1px solid #e2e8f0; cursor: pointer;" onclick="viewBrochure('${e.brochure_path}')">
+                                <img src="/uploads/${e.brochure_path}" style="width: 100%; height: 180px; object-fit: cover;">
+                            </div>
+                        ` : ''}
+
+                        <div style="display: grid; gap: 0.8rem; margin-bottom: 2.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem; color: #334155; font-size: 0.9rem;">
+                                <i class="fas fa-map-marker-alt" style="color: #2563eb; width: 16px;"></i> ${e.venue}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.75rem; color: #334155; font-size: 0.9rem;">
+                                <i class="fas fa-clock" style="color: #2563eb; width: 16px;"></i> ${new Date(e.date_time).toLocaleString()}
+                            </div>
+                        </div>
+
+                        <div class="global-stats" style="background: #f8fafc; padding: 1.5rem; border-radius: 0.75rem;">
+                            <div style="display: flex; gap: 2rem; margin-bottom: 1.5rem;">
+                                <div>
+                                    <span style="font-size: 1.25rem; font-weight: 800; color: #1e293b; display: block;">${e.global_count}</span>
+                                    <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">TOTAL ENROLLED</span>
+                                </div>
+                                <div style="border-left: 1px solid #e2e8f0; padding-left: 2rem;">
+                                    <span style="font-size: 1.25rem; font-weight: 800; color: #16a34a; display: block;">${e.global_cert_count}</span>
+                                    <span style="font-size: 0.75rem; color: #64748b; font-weight: 600;">CERTIFIED</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-premium" style="width: 100%; border-radius: 0.5rem; background: #0f172a;" onclick="viewGlobalParticipants(${e.id}, \`${e.name.replace(/`/g, "\\`")}\`)">
+                                <i class="fas fa-list-alt" style="margin-right: 0.5rem;"></i> View Participation List
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Loader Error:', err);
+                const errorMsg = err.message || 'Network communication failure';
+                const details = err.details || '';
+                
+                showToast(`System Error: ${errorMsg}`, 'error');
+                
+                const container = document.getElementById('admin-events-container');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="card" style="grid-column: 1/-1; padding: 60px; text-align: center; background: #fff1f2; border: 2px dashed #fecaca; border-radius: 1.5rem;">
+                            <div style="background: #be123c; color: white; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                                <i class="fas fa-database" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <h3 style="color: #9f1239; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem;">System Connection Failure</h3>
+                            <p style="color: #be123c; font-weight: 600; margin-bottom: 1.5rem;">${errorMsg}</p>
+                            
+                            ${details ? `
+                                <div style="background: #1e293b; color: #94a3b8; padding: 1.5rem; border-radius: 0.75rem; text-align: left; font-family: monospace; font-size: 0.8rem; margin: 2rem auto; max-width: 600px; border: 1px solid #334155;">
+                                    <div style="color: #38bdf8; margin-bottom: 0.5rem; font-weight: bold; border-bottom: 1px solid #334155; padding-bottom: 0.5rem;">TECHNICAL TRACE</div>
+                                    ${details}
+                                </div>
+                            ` : ''}
+
+                            <button class="btn btn-premium" style="margin-top: 1rem; background: #0f172a; padding: 1rem 2rem; border-radius: 0.75rem;" onclick="location.reload()">
+                                <i class="fas fa-sync" style="margin-right: 0.5rem;"></i> Restart Dashboard
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        async function viewGlobalParticipants(eventId, eventName) {
+            const participants = await api.getGlobalEventParticipants(eventId);
+            const container = document.getElementById('participants-list-container');
+
+            document.getElementById('participants-title').innerHTML = `
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="background: #0f172a; color: white; width: 44px; height: 44px; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div>
+                        <span style="font-size: 1.5rem; display: block; font-weight: 800;">${eventName}</span>
+                        <span style="font-size: 0.85rem; color: #64748b;">Enterprise Registry Tracker</span>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = `
+                <div style="max-height: 60vh; overflow-y: auto;">
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                        <thead style="background: #f8fafc; position: sticky; top: 0;">
+                            <tr>
+                                <th style="text-align: left; padding: 1rem; font-size: 0.85rem; color: #64748b; border-bottom: 2px solid #e2e8f0;">Student</th>
+                                <th style="text-align: left; padding: 1rem; font-size: 0.85rem; color: #64748b; border-bottom: 2px solid #e2e8f0;">Department</th>
+                                <th style="text-align: left; padding: 1rem; font-size: 0.85rem; color: #64748b; border-bottom: 2px solid #e2e8f0;">Contact</th>
+                                <th style="text-align: left; padding: 1rem; font-size: 0.85rem; color: #64748b; border-bottom: 2px solid #e2e8f0;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${participants.map(p => `
+                                <tr>
+                                    <td style="padding: 1rem; border-bottom: 1px solid #f1f5f9;">
+                                        <div style="font-weight: 700; color: #1e293b;">${p.student_name || p.username}</div>
+                                        <div style="font-size: 0.75rem; color: #64748b;">${p.roll_no || 'No ID'}</div>
+                                    </td>
+                                    <td style="padding: 1rem; border-bottom: 1px solid #f1f5f9;">
+                                        <span style="background: #eff6ff; color: #2563eb; padding: 0.25rem 0.6rem; border-radius: 0.4rem; font-size: 0.75rem; font-weight: 700;">${p.department}</span>
+                                    </td>
+                                    <td style="padding: 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;">
+                                        <div><i class="fas fa-envelope" style="width: 14px;"></i> ${p.email_id || 'N/A'}</div>
+                                        <div><i class="fas fa-phone" style="width: 14px;"></i> ${p.phone_no || 'N/A'}</div>
+                                    </td>
+                                    <td style="padding: 1rem; border-bottom: 1px solid #f1f5f9;">
+                                        ${p.certificate_path ? '<span style="color: #16a34a; font-weight: 700;"><i class="fas fa-check-circle"></i> Certified</span>' : '<span style="color: #ca8a04; font-weight: 600;"><i class="fas fa-clock"></i> Pending</span>'}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('participants-modal').style.display = 'flex';
+        }
+
+        async function downloadGlobalReport() {
+            try {
+                showToast('Generating Institution Report...', 'info');
+                const registrations = await api.getAllRegistrations();
+
+                if (registrations.length === 0) return showToast('No system records found', 'warning');
+
+                const headers = ['Event Name', 'Student Name', 'ID', 'Department', 'Email', 'Certificate Status', 'Registration Date'];
+                const rows = registrations.map(r => [
+                    r.event_name, r.student_name || r.username, r.roll_no || 'N/A',
+                    r.department, r.email_id || 'N/A',
+                    r.certificate_path ? 'CERTIFIED' : 'PENDING',
+                    new Date(r.registered_at).toLocaleString()
+                ]);
+
+                const csvContent = [headers.join(','), ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.setAttribute('download', `GLOBAL_Institution_Report_${new Date().toLocaleDateString()}.csv`);
+                link.click();
+                showToast('Global Report Exported Successfully!');
+            } catch (err) {
+                showToast('Report generation failed.', 'error');
+            }
+        }
+
+        function closeParticipantsModal() {
+            document.getElementById('participants-modal').style.display = 'none';
+        }
+
+        function viewBrochure(path) {
+            document.getElementById('brochure-img').src = `/uploads/${path}`;
+            document.getElementById('brochure-modal').style.display = 'flex';
+        }
+
+        function closeBrochureModal() {
+            document.getElementById('brochure-modal').style.display = 'none';
+        }
+
+        function openBulkModal() {
+            document.getElementById('bulk-modal').style.display = 'flex';
+        }
+
+        function closeBulkModal() {
+            document.getElementById('bulk-modal').style.display = 'none';
+        }
+
+        async function executeBulkGeneration() {
+            const prefix = document.getElementById('bulk-prefix').value;
+            const startNum = document.getElementById('bulk-start').value;
+            const endNum = document.getElementById('bulk-end').value;
+            const department = document.getElementById('bulk-department').value;
+
+            if (!prefix || !startNum || !endNum || !department) {
+                return showToast('Please fill all fields', 'warning');
+            }
+
+            try {
+                showToast('Generating accounts...', 'info');
+                const response = await api.bulkRegister({ prefix, startNum, endNum, department });
+                if (response.error) throw new Error(response.error);
+
+                showToast('Accounts generated successfully!', 'success');
+                closeBulkModal();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+        function openStaffModal() {
+            document.getElementById('staff-modal').style.display = 'flex';
+        }
+
+        function closeStaffModal() {
+            document.getElementById('staff-modal').style.display = 'none';
+        }
+
+        async function executeStaffGeneration() {
+            const firstName = document.getElementById('staff-name').value;
+            const departmentCode = document.getElementById('staff-dept-code').value;
+            const department = document.getElementById('staff-department').value;
+
+            if (!firstName || !departmentCode || !department) {
+                return showToast('Please fill all fields', 'warning');
+            }
+
+            try {
+                showToast('Generating staff account...', 'info');
+                const response = await api.createStaff({ firstName, departmentCode, department });
+                if (response.error) throw new Error(response.error);
+
+                showToast(response.message, 'success');
+                closeStaffModal();
+
+                // Clear fields
+                document.getElementById('staff-name').value = '';
+                document.getElementById('staff-dept-code').value = '';
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

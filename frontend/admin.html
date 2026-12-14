@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+</head>
+
+<body style="background: #f8fafc; margin: 0; display: flex; height: 100vh; overflow: hidden; font-family: 'Inter', sans-serif;">
+    <!-- Brochure Lightbox Modal -->
+    <div id="brochure-modal" class="modal-overlay" style="background: rgba(15, 23, 42, 0.9);">
+        <div class="modal-content" style="max-width: 800px; width: 90%; background: transparent; padding: 0; box-shadow: none;">
+            <button class="close-btn" onclick="closeBrochureModal()"
+                style="color: white; font-size: 2rem; top: 1rem; right: 1rem; position: absolute; z-index: 10; background: rgba(0,0,0,0.5); width: 40px; height: 40px;">&times;</button>
+            <img id="brochure-img" src=""
+                style="width: 100%; max-height: 85vh; object-fit: contain; border-radius: 1rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside style="width: 280px; background: #0f172a; color: white; display: flex; flex-direction: column; flex-shrink: 0;">
+        <div style="padding: 2rem; border-bottom: 1px solid #1e293b;">
+            <div style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px;">Campus<span style="color: #3b82f6;">Nexus</span></div>
+            <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <div style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%;"></div>
+                <span id="admin-dept"></span> Department
+            </div>
+        </div>
+        
+        <nav style="flex: 1; padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+            <p style="font-size: 0.75rem; color: #475569; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-bottom: 0.5rem; padding-left: 1rem;">Dashboard Links</p>
+            <button class="btn" onclick="switchView('upcoming', this)" id="btn-upcoming"
+                style="background: #1e293b; color: white; text-align: left; padding: 1rem; border-radius: 0.5rem; font-weight: 600; display: flex; align-items: center; gap: 1rem; transition: background 0.2s;">
+                <i class="fas fa-calendar-alt" style="width: 20px;"></i> Upcoming Events
+            </button>
+            <button class="btn" onclick="switchView('past', this)" id="btn-past"
+                style="background: transparent; color: #94a3b8; text-align: left; padding: 1rem; border-radius: 0.5rem; font-weight: 600; display: flex; align-items: center; gap: 1rem; transition: background 0.2s;">
+                <i class="fas fa-history" style="width: 20px;"></i> Past Archive
+            </button>
+            
+            <p style="font-size: 0.75rem; color: #475569; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin-top: 2rem; margin-bottom: 0.5rem; padding-left: 1rem;">System Settings</p>
+            <button class="btn" onclick="openPasswordModal()"
+                style="background: transparent; color: #94a3b8; text-align: left; padding: 1rem; border-radius: 0.5rem; font-weight: 600; display: flex; align-items: center; gap: 1rem;">
+                <i class="fas fa-shield-alt" style="width: 20px;"></i> Change Password
+            </button>
+        </nav>
+
+        <div style="padding: 1.5rem; border-top: 1px solid #1e293b;">
+            <button class="btn" onclick="logout()"
+                style="width: 100%; background: #dc2626; color: white; padding: 1rem; border-radius: 0.5rem; font-weight: 700; display: flex; align-items: center; gap: 1rem;">
+                <i class="fas fa-sign-out-alt"></i> Secure Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Dynamic Content -->
+    <main style="flex: 1; display: flex; flex-direction: column; overflow-y: auto; background: #f8fafc; position: relative;">
+        <!-- Top Action Bar -->
+        <header style="background: white; padding: 1.5rem 3rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 5;">
+            <div>
+                <h2 id="view-title" style="color: #0f172a; font-size: 1.5rem; font-weight: 800;">Upcoming Events</h2>
+                <p id="view-desc" style="color: #64748b; font-size: 0.9rem;">Manage future initiatives and current registrations.</p>
+            </div>
+            <button class="btn btn-premium" onclick="openModal()" 
+                style="border-radius: 0.75rem; padding: 0.8rem 1.5rem; font-weight: 700; background: #2563eb; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-plus-circle"></i> Create New Event
+            </button>
+        </header>
+
+        <div style="padding: 3rem;">
+            <!-- Professional Stats Overview -->
+            <div class="stats-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-bottom: 3rem;">
+                <div class="card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; background: white; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                    <div style="background: #eff6ff; width: 64px; height: 64px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-calendar-check" style="font-size: 1.5rem; color: #2563eb;"></i>
+                    </div>
+                    <div>
+                        <h4 style="color: #64748b; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 0.25rem;">Active Tracking</h4>
+                        <p id="stat-total-events" style="font-size: 2rem; font-weight: 800; color: #0f172a; margin: 0;">0</p>
+                    </div>
+                </div>
+                <div class="card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; background: white; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                    <div style="background: #f0fdf4; width: 64px; height: 64px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-user-graduate" style="font-size: 1.5rem; color: #16a34a;"></i>
+                    </div>
+                    <div>
+                        <h4 style="color: #64748b; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 0.25rem;">Enrolled Students</h4>
+                        <p id="stat-total-dept" style="font-size: 2rem; font-weight: 800; color: #0f172a; margin: 0;">0</p>
+                    </div>
+                </div>
+                <div class="card" style="padding: 1.5rem; display: flex; align-items: center; gap: 1.5rem; background: white; border-radius: 1rem; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                    <div style="background: #fef2f2; width: 64px; height: 64px; border-radius: 1rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-file-signature" style="font-size: 1.5rem; color: #dc2626;"></i>
+                    </div>
+                    <div>
+                        <h4 style="color: #64748b; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 0.25rem;">Pending Certificates</h4>
+                        <p id="stat-pending-certs" style="font-size: 2rem; font-weight: 800; color: #0f172a; margin: 0;">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <section id="admin-events-container" class="admin-event-grid">
+                <!-- Event cards will be loaded here dynamically by JS -->
+            </section>
+        </div>
+    </main>
+
+    <!-- Detailed Participants View (Modal Overhaul) -->
+    <div id="participants-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 1000px; width: 95%;">
+            <button class="close-btn" onclick="closeParticipantsModal()">&times;</button>
+            <div id="participants-header"
+                style="margin-bottom: 2.5rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 1.5rem;">
+                <h2 id="participants-title" style="color: #1e293b; font-size: 1.5rem; font-weight: 700;">Participants
+                    Registry</h2>
+            </div>
+            <div id="participants-list-container">
+                <!-- Participants will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Configuration Modal (Overhaul) -->
+    <div id="event-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 550px; max-height: 85vh; overflow-y: auto;">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <h2 id="modal-title" style="color: #1e293b; font-size: 1.5rem; font-weight: 700;">Event Configuration
+                </h2>
+                <p style="color: #334155; font-size: 0.9rem;">Define event logistics and participation limits.</p>
+            </div>
+
+            <div style="display: grid; gap: 1.5rem;">
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem; display: block;">Official
+                        Event Name</label>
+                    <input type="text" id="event-name"
+                        style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;"
+                        placeholder="e.g. National Tech Symposium 2026">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="form-group">
+                        <label
+                            style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem; display: block;">Scheduled
+                            Date & Time</label>
+                        <input type="datetime-local" id="event-date"
+                            style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                    </div>
+                    <div class="form-group">
+                        <label
+                            style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem; display: block;">Registration Deadline</label>
+                        <input type="datetime-local" id="event-deadline"
+                            style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;">
+                    </div>
+                    <div class="form-group">
+                        <label
+                            style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem; display: block;">Max
+                            Capacity</label>
+                        <input type="number" id="event-max"
+                            style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;"
+                            placeholder="e.g. 50">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem; display: block;">Event
+                        Venue / Location</label>
+                    <input type="text" id="event-venue"
+                        style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;"
+                        placeholder="e.g. Conference Hall A">
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem; display: block;">Program
+                        Description</label>
+                    <textarea id="event-desc" rows="4"
+                        style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;"
+                        placeholder="Outline the key highlights and eligibility criteria..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label
+                        style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.5rem; display: block;">Event
+                        Brochure</label>
+                    <input type="file" id="event-brochure" accept="image/*"
+                        style="width: 100%; padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white;">
+                    <p style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Optional. Upload a high-quality
+                        image for the event.</p>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button class="btn btn-premium" onclick="saveEvent()"
+                        style="flex: 1; padding: 1rem; font-weight: 700;">Commit Changes</button>
+                    <button class="btn btn-outline-premium" onclick="closeModal()"
+                        style="padding: 1rem 2rem;">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="password-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 450px;">
+            <button class="close-btn" onclick="closePasswordModal()">&times;</button>
+            <h2 style="color: #0f172a; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem;">Change Password</h2>
+            <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 2rem;">Secure your newly generated account.</p>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.4rem; display: block;">Current Password</label>
+                <input type="password" id="cp-current" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;" placeholder="Old Password">
+            </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.4rem; display: block;">New Password</label>
+                <input type="password" id="cp-new" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;" placeholder="New Password">
+            </div>
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.4rem; display: block;">Confirm New Password</label>
+                <input type="password" id="cp-confirm" style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 0.5rem;" placeholder="Confirm Password">
+            </div>
+            <button class="btn btn-premium" onclick="executePasswordChange()" style="width: 100%; padding: 1rem; font-weight: 700; border-radius: 0.5rem;">Update Password</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        let currentUser = checkAuth('admin');
+        let editingId = null;
+
+        if (currentUser) {
+            document.getElementById('admin-dept').textContent = currentUser.department;
+            loadEvents();
+        }
+
+        let currentView = 'upcoming';
+        let allDeptEvents = [];
+
+        async function loadEvents() {
+            try {
+                allDeptEvents = await api.getEventsWithCounts(currentUser.department);
+                renderView();
+            } catch (err) {
+                console.error('Loader Error:', err);
+                showToast(`Synchronizing failure: ${err.message}`, 'error');
+                
+                const container = document.getElementById('admin-events-container');
+                if (container) {
+                    container.innerHTML = `
+                        <div style="grid-column: 1/-1; padding: 100px; text-align: center; background: white; border: 1px dashed #fca5a5; border-radius: 1rem;">
+                            <i class="fas fa-exclamation-circle" style="font-size: 3rem; color: #dc2626; margin-bottom: 1rem;"></i>
+                            <h3 style="color: #991b1b;">Connection Synchronizing Failure</h3>
+                            <p style="color: #7f1d1d; font-size: 0.9rem; margin-top: 0.5rem;">${err.message}</p>
+                            <button class="btn btn-premium" style="width: auto; margin-top: 1.5rem; background: #dc2626;" onclick="loadEvents()">Retry Sync</button>
+                        </div>`;
+                }
+            }
+        }
+        
+        function switchView(viewMode, buttonEl) {
+            currentView = viewMode;
+            
+            // Restyle buttons
+            document.getElementById('btn-upcoming').style.background = 'transparent';
+            document.getElementById('btn-upcoming').style.color = '#94a3b8';
+            document.getElementById('btn-past').style.background = 'transparent';
+            document.getElementById('btn-past').style.color = '#94a3b8';
+            
+            buttonEl.style.background = '#1e293b';
+            buttonEl.style.color = 'white';
+            
+            // Update Title
+            document.getElementById('view-title').innerText = viewMode === 'upcoming' ? 'Upcoming Events' : 'Past Archive';
+            document.getElementById('view-desc').innerText = viewMode === 'upcoming' ? 'Manage future initiatives and current registrations.' : 'Review historical events and distribution records.';
+            
+            renderView();
+        }
+
+        function renderView() {
+            const container = document.getElementById('admin-events-container');
+            const now = new Date();
+            
+            let filteredEvents = allDeptEvents.filter(e => {
+                const eventDate = new Date(e.date_time);
+                return currentView === 'upcoming' ? (eventDate >= now) : (eventDate < now);
+            });
+
+            // Update Top Stats based on filtered subset
+            const totalEvents = filteredEvents.length;
+            const totalDeptParticipants = filteredEvents.reduce((acc, curr) => acc + curr.dept_count, 0);
+            const totalCerts = filteredEvents.reduce((acc, curr) => acc + curr.cert_count, 0);
+            const pendingCerts = totalDeptParticipants - totalCerts;
+
+            document.getElementById('stat-total-events').textContent = totalEvents;
+            document.getElementById('stat-total-dept').textContent = totalDeptParticipants;
+            document.getElementById('stat-pending-certs').textContent = pendingCerts;
+
+            if (filteredEvents.length === 0) {
+                container.innerHTML = `
+                <div class="card" style="grid-column: 1/-1; padding: 100px; text-align: center; background: white; border: 1px dashed #cbd5e1;">
+                    <i class="fas fa-calendar-times" style="font-size: 4rem; color: #e2e8f0; margin-bottom: 2rem;"></i>
+                    <h3 style="color: #334155;">No ${currentView === 'upcoming' ? 'Upcoming' : 'Past'} Events</h3>
+                    <p style="color: #475569; margin-top: 0.5rem;">${currentView === 'upcoming' ? 'Start by creating your first departmental event.' : 'You have no historical events on record.'}</p>
+                    ${currentView === 'upcoming' ? '<button class="btn btn-premium" style="width: auto; margin-top: 2rem;" onclick="openModal()">+ Add Event</button>' : ''}
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = filteredEvents.map(e => {
+                const isPast = new Date(e.date_time) < now;
+                return `
+                <div class="card" style="padding: 2.5rem; background: white; border-top: 4px solid ${isPast ? '#94a3b8' : '#2563eb'}; position: relative; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);">
+                    ${currentView === 'upcoming' ? `
+                    <div style="position: absolute; top: 1.5rem; right: 1.5rem; display: flex; gap: 0.5rem;">
+                        <button class="btn" style="background: #f1f5f9; color: #334155; padding: 0.5rem 0.8rem; border-radius: 0.5rem; font-size: 0.85rem;" onclick='editEvent(${JSON.stringify(e)})'>
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn" style="background: #fef2f2; color: #dc2626; padding: 0.5rem 0.8rem; border-radius: 0.5rem; font-size: 0.85rem;" onclick="deleteEvent(${e.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>` : `
+                    <div style="position: absolute; top: 1.5rem; right: 1.5rem;">
+                        <span style="background: #f1f5f9; color: #64748b; padding: 0.3rem 0.8rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700;">CONCLUDED</span>
+                    </div>
+                    `}
+                    
+                    <h3 style="color: #0f172a; font-size: 1.4rem; font-weight: 800; margin-bottom: 2rem; padding-right: 5rem; line-height: 1.3;">${e.name}</h3>
+                    
+                    ${e.brochure_path ? `
+                        <div style="margin-bottom: 2rem; border-radius: 0.75rem; overflow: hidden; border: 1px solid #e2e8f0; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);" onclick="viewBrochure('${e.brochure_path}')" title="Click to view full size">
+                            <img src="/uploads/${e.brochure_path}" style="width: 100%; height: 180px; object-fit: cover; display: block; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" alt="Event Brochure">
+                        </div>
+                    ` : ''}
+
+                    <div style="display: grid; gap: 0.8rem; margin-bottom: 2.5rem; padding: 1rem; background: #f8fafc; border-radius: 0.5rem; border: 1px solid #f1f5f9;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; color: #475569; font-size: 0.9rem; font-weight: 600;">
+                            <i class="fas fa-map-marker-alt" style="color: #64748b; width: 16px;"></i> ${e.venue}
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.75rem; color: #475569; font-size: 0.9rem; font-weight: 600;">
+                            <i class="fas fa-clock" style="color: #64748b; width: 16px;"></i> ${new Date(e.date_time).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}
+                        </div>
+                    </div>
+
+                    <div class="dept-stats" style="padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <div style="display: flex; gap: 2rem;">
+                                <div>
+                                    <span style="font-size: 1.5rem; font-weight: 800; color: #0f172a; display: block;">${e.dept_count}</span>
+                                    <span style="font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Participants</span>
+                                </div>
+                                <div style="border-left: 2px solid #e2e8f0; padding-left: 2rem;">
+                                    <span style="font-size: 1.5rem; font-weight: 800; color: #16a34a; display: block;">${e.cert_count}</span>
+                                    <span style="font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase;">Verified</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem;">
+                            <button class="btn btn-premium" style="flex: 2; border-radius: 0.5rem; font-size: 0.85rem; background: #0f172a;" onclick="viewParticipants(${e.id}, \`${e.name.replace(/`/g, "\\`")}\`)">
+                                <i class="fas fa-users-cog" style="margin-right: 0.5rem;"></i> Manage Attendees
+                            </button>
+                            <button class="btn btn-outline-premium" style="flex: 1; border-radius: 0.5rem; font-size: 0.85rem;" onclick="downloadEventReport(${e.id}, \`${e.name.replace(/`/g, "\\`")}\`)">
+                                <i class="fas fa-file-csv"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        async function viewParticipants(eventId, eventName) {
+            const participants = await api.getEventParticipants(eventId, currentUser.department);
+            const container = document.getElementById('participants-list-container');
+
+            document.getElementById('participants-title').innerHTML = `
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="background: #2563eb; color: white; width: 44px; height: 44px; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-users-viewfinder"></i>
+                    </div>
+                    <div>
+                        <span style="font-size: 1.5rem; display: block; font-weight: 800;">${eventName}</span>
+                        <span style="font-size: 0.85rem; color: #334155; font-weight: normal;">Viewing attendee registry for ${currentUser.department}</span>
+                    </div>
+                </div>
+            `;
+
+            if (participants.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 100px 50px; background: #f8fafc; border-radius: 1rem; border: 2px dashed #e2e8f0;">
+                        <i class="fas fa-user-slash" style="font-size: 3rem; color: #e2e8f0; margin-bottom: 1.5rem;"></i>
+                        <h3 style="color: #334155;">No Registrations Found</h3>
+                        <p style="color: #475569; margin-top: 0.5rem;">Students from your department haven't joined this event yet.</p>
+                    </div>`;
+            } else {
+                container.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem; max-height: 50vh; overflow-y: auto; padding: 0.5rem;">
+                        ${participants.map(p => `
+                            <div class="card" style="padding: 1.5rem; background: white; border: 1px solid #f1f5f9;">
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                                    <div style="width: 48px; height: 48px; background: #eff6ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #2563eb; font-size: 1.1rem;">
+                                        ${p.student_name ? p.student_name.charAt(0).toUpperCase() : p.username.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 750; color: #1e293b; font-size: 1rem;">${p.student_name || p.username}</div>
+                                        <div style="font-size: 0.8rem; color: #334155; font-weight: 600;">Reg ID: ${p.roll_no || 'TBD'}</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: grid; gap: 0.5rem; font-size: 0.85rem; color: #334155; margin-bottom: 1.5rem;">
+                                    <div><i class="fas fa-envelope" style="width: 16px; color: #2563eb;"></i> ${p.email_id || 'Not provided'}</div>
+                                    <div><i class="fas fa-phone" style="width: 16px; color: #2563eb;"></i> ${p.phone_no || 'Not provided'}</div>
+                                    <div><i class="fas fa-users" style="width: 16px; color: #2563eb;"></i> Team Size: ${p.num_participants || 1}</div>
+                                </div>
+
+                                <div>
+                                    ${p.certificate_path
+                        ? `<a href="/uploads/${p.certificate_path}" target="_blank" class="btn btn-premium" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem; font-size: 0.85rem; border-radius: 0.5rem; background: #16a34a;">
+                                            <i class="fas fa-file-download"></i> View Certificate
+                                           </a>`
+                        : `<div style="background: #fef2f2; color: #dc2626; padding: 0.8rem; text-align: center; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 600;">
+                                            <i class="fas fa-clock-rotate-left"></i> Certificate Pending
+                                           </div>`}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            document.getElementById('participants-modal').style.display = 'flex';
+        }
+
+        function closeParticipantsModal() {
+            document.getElementById('participants-modal').style.display = 'none';
+        }
+
+        async function downloadEventReport(eventId, eventName) {
+            try {
+                showToast('Generating report...', 'info');
+                const participants = await api.getEventParticipants(eventId, currentUser.department);
+
+                if (participants.length === 0) {
+                    return showToast('No data to export', 'warning');
+                }
+
+                // CSV Headers
+                const headers = [
+                    'Student Name',
+                    'Roll Number',
+                    'Email ID',
+                    'Phone Number',
+                    'Team Size',
+                    'Certificate Status',
+                    'Registration Date'
+                ];
+
+                // Map data to rows
+                const rows = participants.map(p => [
+                    p.student_name || p.username,
+                    p.roll_no || 'N/A',
+                    p.email_id || 'N/A',
+                    p.phone_no || 'N/A',
+                    p.num_participants || 1,
+                    p.certificate_path ? 'UPLOADED' : 'PENDING',
+                    new Date(p.registered_at).toLocaleString()
+                ]);
+
+                // Combine everything into a CSV string
+                const csvContent = [
+                    headers.join(','),
+                    ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+                ].join('\n');
+
+                // Create blob and trigger download
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+
+                link.setAttribute('href', url);
+                link.setAttribute('download', `${eventName}_Report_${currentUser.department}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                showToast('Report downloaded successfully!');
+            } catch (err) {
+                showToast('Error generating report', 'error');
+                console.error(err);
+            }
+        }
+
+        function openModal(data = null) {
+            editingId = data ? data.id : null;
+            document.getElementById('modal-title').textContent = data ? 'Edit Event Lifecycle' : 'Launch New Event';
+            document.getElementById('event-name').value = data ? data.name : '';
+            document.getElementById('event-venue').value = data ? data.venue : '';
+            document.getElementById('event-max').value = data ? data.max_participants : '';
+            document.getElementById('event-desc').value = data ? data.description : '';
+
+            if (data) {
+                const date = new Date(data.date_time);
+                date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+                document.getElementById('event-date').value = date.toISOString().slice(0, 16);
+                if (data.deadline) {
+                    const dl = new Date(data.deadline);
+                    dl.setMinutes(dl.getMinutes() - dl.getTimezoneOffset());
+                    document.getElementById('event-deadline').value = dl.toISOString().slice(0, 16);
+                } else {
+                    document.getElementById('event-deadline').value = '';
+                }
+            } else {
+                document.getElementById('event-date').value = '';
+                document.getElementById('event-deadline').value = '';
+            }
+
+            document.getElementById('event-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('event-modal').style.display = 'none';
+        }
+
+        async function saveEvent() {
+            const formData = new FormData();
+            formData.append('name', document.getElementById('event-name').value);
+            formData.append('date_time', document.getElementById('event-date').value);
+            formData.append('deadline', document.getElementById('event-deadline').value);
+            formData.append('venue', document.getElementById('event-venue').value);
+            formData.append('max_participants', document.getElementById('event-max').value);
+            formData.append('description', document.getElementById('event-desc').value);
+            formData.append('created_by', currentUser.id);
+
+            const brochureFile = document.getElementById('event-brochure').files[0];
+            if (brochureFile) {
+                formData.append('brochure', brochureFile);
+            }
+
+            if (!document.getElementById('event-name').value || !document.getElementById('event-date').value || !document.getElementById('event-venue').value) {
+                return showToast('Fundamental fields are required.', 'error');
+            }
+
+            try {
+                if (editingId) {
+                    await api.updateEvent(editingId, formData);
+                    showToast('Event lifecycle updated.');
+                } else {
+                    await api.addEvent(formData);
+                    showToast('New event launched successfully.');
+                }
+                closeModal();
+                loadEvents();
+            } catch (err) {
+                console.error(err);
+                showToast('Error: ' + err.message, 'error');
+            }
+        }
+
+        async function deleteEvent(id) {
+            if (confirm('Irreversible Action: Are you sure you want to delete this event across all student records?')) {
+                await api.deleteEvent(id);
+                showToast('Event purged from registry.');
+                loadEvents();
+            }
+        }
+
+        function editEvent(data) {
+            openModal(data);
+        }
+
+        function viewBrochure(path) {
+            document.getElementById('brochure-img').src = `/uploads/${path}`;
+            document.getElementById('brochure-modal').style.display = 'flex';
+        }
+
+        function closeBrochureModal() {
+            document.getElementById('brochure-modal').style.display = 'none';
+        }
+
+        function openPasswordModal() {
+            document.getElementById('password-modal').style.display = 'flex';
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').style.display = 'none';
+        }
+
+        async function executePasswordChange() {
+            const currentPassword = document.getElementById('cp-current').value;
+            const newPassword = document.getElementById('cp-new').value;
+            const confirmPassword = document.getElementById('cp-confirm').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                return showToast('Please enter all password fields', 'warning');
+            }
+            if (newPassword !== confirmPassword) {
+                return showToast('New passwords do not match', 'error');
+            }
+
+            try {
+                const response = await api.changePassword({ userId: currentUser.id, currentPassword, newPassword });
+                if (response.error) throw new Error(response.error);
+                
+                showToast(response.message, 'success');
+                closePasswordModal();
+                document.getElementById('cp-current').value = '';
+                document.getElementById('cp-new').value = '';
+                document.getElementById('cp-confirm').value = '';
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        if (currentUser) loadEvents();
+    </script>
+</body>
+
+</html>
